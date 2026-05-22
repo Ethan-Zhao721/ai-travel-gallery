@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 933">
+  <rect width="1400" height="933" fill="#E8D5B7" />
+  <path d="M200 600 C400 400 1000 400 1200 600" stroke="#4A1B0C" stroke-width="28" fill="none" />
+  <path d="M250 600 L250 730" stroke="#4A1B0C" stroke-width="20" />
+  <path d="M1150 600 L1150 730" stroke="#4A1B0C" stroke-width="20" />
+  <text x="50%" y="85%" fill="#993C1D" font-family="JetBrains Mono, monospace" font-size="48" text-anchor="middle">Bridge</text>
+</svg>

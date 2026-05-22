@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1333">
+  <rect width="1000" height="1333" fill="#FFFBF4" />
+  <circle cx="500" cy="360" r="140" fill="#D85A30" />
+  <rect x="440" y="500" width="120" height="360" rx="40" fill="#993C1D" />
+  <text x="50%" y="92%" fill="#4A1B0C" font-family="JetBrains Mono, monospace" font-size="46" text-anchor="middle">Lantern</text>
+</svg>

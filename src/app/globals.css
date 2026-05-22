@@ -1,0 +1,54 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+  color: #4A1B0C;
+  background-color: #FAF6F0;
+  --cream-bg: #FAF6F0;
+  --cream-card: #FFFBF4;
+  --sand: #F5E9D9;
+  --sand-deep: #E8D5B7;
+  --terracotta: #D85A30;
+  --rust: #993C1D;
+  --ink: #4A1B0C;
+  --ink-soft: #5F5E5A;
+  --ink-muted: #888780;
+  scroll-behavior: smooth;
+}
+
+html {
+  background: var(--cream-bg);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--cream-bg);
+  color: var(--ink-soft);
+  line-height: 1.6;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+::selection {
+  background: rgba(216, 90, 48, 0.18);
+}
+
+button,
+a {
+  font: inherit;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(153, 60, 29, 0.22);
+  border-radius: 999px;
+}

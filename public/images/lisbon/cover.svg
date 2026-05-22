@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900">
+  <rect width="1200" height="900" fill="#D85A30" />
+  <circle cx="300" cy="380" r="200" fill="#FFFBF4" />
+  <path d="M250 520 Q300 410 350 520" stroke="#993C1D" stroke-width="20" fill="none" />
+  <text x="50%" y="85%" fill="#4A1B0C" font-family="Cormorant Garamond, serif" font-size="72" text-anchor="middle">Lisbon</text>
+</svg>

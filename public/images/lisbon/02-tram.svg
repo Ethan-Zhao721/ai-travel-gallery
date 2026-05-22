@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1333">
+  <rect width="1000" height="1333" fill="#F5E9D9" />
+  <rect x="220" y="320" width="560" height="650" rx="80" fill="#D85A30" />
+  <circle cx="360" cy="1020" r="70" fill="#4A1B0C" />
+  <circle cx="640" cy="1020" r="70" fill="#4A1B0C" />
+  <text x="50%" y="90%" fill="#993C1D" font-family="JetBrains Mono, monospace" font-size="48" text-anchor="middle">Tram 28</text>
+</svg>

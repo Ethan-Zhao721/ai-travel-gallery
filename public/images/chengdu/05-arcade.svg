@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 933">
+  <rect width="1400" height="933" fill="#E8D5B7" />
+  <rect x="260" y="260" width="880" height="520" rx="60" fill="#FFFBF4" />
+  <path d="M260 260 Q700 120 1140 260" stroke="#993C1D" stroke-width="28" fill="none" />
+  <text x="50%" y="85%" fill="#4A1B0C" font-family="JetBrains Mono, monospace" font-size="48" text-anchor="middle">Arcade</text>
+</svg>

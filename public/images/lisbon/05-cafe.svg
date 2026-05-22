@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000">
+  <rect width="1000" height="1000" fill="#D85A30" />
+  <rect x="240" y="340" width="520" height="360" rx="48" fill="#FFFBF4" />
+  <path d="M280 420 h440" stroke="#993C1D" stroke-width="20" />
+  <text x="50%" y="82%" fill="#4A1B0C" font-family="JetBrains Mono, monospace" font-size="48" text-anchor="middle">Cafe</text>
+</svg>

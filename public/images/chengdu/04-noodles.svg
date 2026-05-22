@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000">
+  <rect width="1000" height="1000" fill="#D85A30" />
+  <ellipse cx="500" cy="520" rx="340" ry="180" fill="#FFFBF4" />
+  <path d="M260 520 C320 420 420 420 500 520" stroke="#993C1D" stroke-width="18" fill="none" />
+  <path d="M520 520 C620 420 720 420 740 520" stroke="#993C1D" stroke-width="18" fill="none" />
+  <text x="50%" y="90%" fill="#4A1B0C" font-family="JetBrains Mono, monospace" font-size="48" text-anchor="middle">Noodles</text>
+</svg>

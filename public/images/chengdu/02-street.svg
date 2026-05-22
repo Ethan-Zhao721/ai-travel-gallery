@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900">
+  <rect width="1200" height="900" fill="#E8D5B7" />
+  <line x1="150" y1="760" x2="1050" y2="760" stroke="#4A1B0C" stroke-width="24" />
+  <circle cx="450" cy="520" r="80" fill="#D85A30" />
+  <circle cx="700" cy="520" r="80" fill="#D85A30" />
+  <text x="50%" y="90%" fill="#993C1D" font-family="JetBrains Mono, monospace" font-size="48" text-anchor="middle">Lanterns</text>
+</svg>
