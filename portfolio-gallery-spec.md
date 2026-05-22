@@ -1,0 +1,720 @@
+# Travel Portfolio Gallery — Build Spec
+
+A two-page portfolio site (Home + Journey) showcasing personal travel photography with a warm, editorial aesthetic. Built to feel like a fashion magazine, not a tech demo.
+
+---
+
+## 1. Project Overview
+
+### What this is
+A personal portfolio website that displays the breadth of my travel (60+ cities across 12+ countries) and the depth of selected stories. Photo-first, story-supported, designed to feel like a thoughtful travel diary.
+
+### Pages
+- **Home** — hero with intro, brief about-me, link to Journey
+- **Journey** — the main gallery experience (footprint + featured cities)
+
+### Out of scope (for now)
+- Tour booking system
+- Blog / Tips section
+- Payments
+- Admin dashboard
+- Multi-language
+- in the future I might adding some photos with my clients that would be a different section
+
+These will be added in later phases. Build with future expansion in mind, but don't implement them.
+
+---
+
+## 2. Tech Stack
+
+- **Framework:** Next.js 14+ (App Router) with TypeScript
+- **Styling:** Tailwind CSS
+- **Animation:** Framer Motion
+- **Components:** shadcn/ui (for modal/dialog primitives)
+- **Image optimization:** Next.js `<Image>` component (built-in)
+- **Hosting:** Vercel
+- **Image storage (initially):** Local `/public/images/` folder. Move to Supabase Storage or Cloudinary in a later phase.
+- **Data source (initially):** A typed TypeScript data file (`/data/cities.ts`). Move to a database later.
+
+### Why this stack
+- Next.js gives image optimization for free — critical when displaying many photos
+- TypeScript prevents data shape errors when wiring photos to cities
+- Tailwind keeps the design system consistent
+- Framer Motion handles the smooth modal open/close + scroll animations
+
+---
+
+## 3. Design System
+
+### Aesthetic direction
+**Warm & playful editorial.** Think *Cereal* magazine meets a personal travel diary. Terracotta and cream tones, hand-drawn touches, generous whitespace, serif typography for headings and body, monospace for small metadata.
+
+### Color palette
+
+```css
+--cream-bg: #FAF6F0;        /* page background */
+--cream-card: #FFFBF4;      /* card / surface */
+--sand: #F5E9D9;            /* secondary surface (map background) */
+--sand-deep: #E8D5B7;       /* tertiary surface, borders */
+--terracotta: #D85A30;      /* primary accent (map pins, dividers) */
+--rust: #993C1D;            /* labels, captions, eyebrow text */
+--ink: #4A1B0C;             /* headings, body emphasis */
+--ink-soft: #5F5E5A;        /* body text */
+--ink-muted: #888780;       /* secondary metadata */
+```
+
+### Typography
+
+- **Display / Headings:** A warm serif — recommended: `Cormorant Garamond`, `Fraunces`, or `EB Garamond`. Pick one and commit.
+- **Body:** Same serif at smaller sizes (helps maintain editorial feel)
+- **Metadata / Captions:** A monospace — recommended: `JetBrains Mono` or `IBM Plex Mono`
+- **Eyebrow text:** Same monospace, all caps, 2-3px letter-spacing
+
+### Typography scale
+- H1: 32-36px, serif, 400 weight, line-height 1.1
+- H2: 24-28px, serif, 400 weight
+- H3: 18-20px, serif, 400 weight
+- Body: 14-15px, serif, line-height 1.65-1.75
+- Eyebrow / metadata: 10-11px, monospace, letter-spacing 2-3px, uppercase
+- Caption (photo): 10px, monospace, --ink-muted
+
+### Layout principles
+- **Generous whitespace** — never crowd elements
+- **Italic serif for emotional moments** (taglines, subtitles, story text)
+- **Dashed dividers** (`border-dashed`) for hand-drawn feel
+- **Border-radius:** 8px for cards, 12px for larger panels
+- **No drop shadows.** Use 0.5px borders in --sand-deep for separation.
+- **No gradients.** Flat color surfaces only.
+
+### Decorative motifs
+- Em-dash prefix on section labels: `— THE GALLERY`
+- Italic serif subtitles in --rust
+- Small monospace metadata in --ink-muted
+- Dashed lines for "ticket stub" / "scrapbook" feel
+
+---
+
+## 4. Site Structure
+
+```
+/                    → Home page
+/journey             → Gallery page (main experience)
+/about               → Optional, can be a section on Home for v1
+```
+
+### Navigation
+Simple top bar, persistent across pages:
+- Left: site name in serif
+- Right: `HOME · JOURNEY · ABOUT` in monospace small caps
+
+No hamburger menu needed — only 2-3 links.
+
+---
+
+## 5. Home Page
+
+Keep it short. One viewport-ish in height.
+
+### Sections
+1. **Hero**
+   - Large serif headline (e.g., "Wandering, slowly.")
+   - Italic subtitle (e.g., "A photographer, a guide, a few good stories.")
+   - One feature photo (full-width, aspect 16:9 or similar)
+   - Subtle scroll cue
+
+2. **Intro paragraph**
+   - 2-3 sentences about who I am
+   - "Read the journey →" link to /journey
+
+3. **Featured snapshots strip** (optional)
+   - 3-4 thumbnail photos from featured cities
+   - Hover → reveals city name
+
+That's it. No long bio, no testimonials, no CTAs yet. Home is a doorway, not a destination.
+
+---
+
+## 6. Journey Page (the main build)
+
+This is the centerpiece. Goal: fit in roughly 2 screens of vertical scroll.
+
+### Page structure (top to bottom)
+
+```
+┌──────────────────────────────────────────┐
+│ Top nav                                  │
+├──────────────────────────────────────────┤
+│ Page title + italic subtitle             │
+│ Inline stats: 67 cities · 12 countries…  │
+├──────────────────────────────────────────┤
+│                                          │
+│      [ Stylized SVG world map ]          │
+│      (dots for every city, rings for     │
+│       featured cities)                   │
+│                                          │
+├──────────────────────────────────────────┤
+│ ↓ See every city (full ledger)           │
+│   (collapsed accordion)                  │
+├──────────────────────────────────────────┤
+│ — FEATURED JOURNEYS                      │
+│ ┌────┐ ┌────┐ ┌────┐ ┌────┐             │
+│ │ Img│ │ Img│ │ Img│ │ Img│             │
+│ └────┘ └────┘ └────┘ └────┘             │
+│ ┌────┐ ┌────┐ ┌────┐ ┌────┐             │
+│ │ Img│ │ Img│ │ Img│ │ Img│             │
+│ └────┘ └────┘ └────┘ └────┘             │
+└──────────────────────────────────────────┘
+```
+
+### 6.1 Page header
+- Eyebrow: `— A DECADE OF WANDERING`
+- H1: `Everywhere I've been` (or similar — make configurable)
+- Italic subtitle line containing the stats: `67 cities · 12 countries · 4 continents · since 2014`
+- Stats are computed dynamically from the data, not hardcoded
+
+### 6.2 Footprint map (SVG, custom-built)
+
+A stylized, hand-drawn world map in SVG.
+
+**Visual style:**
+- Continent outlines as soft blobs with dashed strokes (`stroke-dasharray="2,3"`)
+- Continents filled with --sand-deep
+- Stroke color --rust at 0.8px
+- Background of the map container: --sand with 12px padding and rounded corners
+
+**Dots:**
+- Every visited city is a dot
+- **Non-featured cities:** 2px radius, --terracotta, opacity 0.7
+- **Featured cities:** A solid 3px filled circle inside a hollow 6px ring, both --terracotta
+- Optionally, a tiny italic Georgia label next to featured-city dots
+
+**Interactivity:**
+- Hover on a featured dot → tooltip showing city name
+- Click on a featured dot → opens that city's modal (same as clicking a card)
+- Non-featured dots are decorative only (no interaction)
+
+**Map dimensions:**
+- ViewBox: roughly `0 0 600 240`
+- Continents positioned approximately:
+  - Americas: x 60-200
+  - Europe: x 210-290 (upper)
+  - Africa: x 250-290 (lower)
+  - Asia: x 300-510
+  - Australia: x 440-490
+- Don't try to be geographically precise. This is vibe > accuracy.
+
+**Implementation note:**
+The map should be a React component. City dot positions come from each city's `mapCoords: { x, y }` field — NOT real latitude/longitude. You hand-pick where each dot sits on the stylized SVG.
+
+### 6.3 Ledger (collapsible)
+
+A collapsed accordion below the map. Closed by default.
+
+**Closed state:**
+- Single row, --cream-card background, 0.5px border
+- Left: italic serif "↓ See every city (the full ledger)"
+- Right: monospace count summary: `CN 40 · US 18 · INTL 9`
+
+**Open state:**
+- 3-column grid (responsive: 1 column on mobile)
+- One column per country group (configurable groupings)
+- Each column:
+  - Italic serif label in --rust: `CHINA · 40+`
+  - List of cities in monospace, --ink-soft
+  - Featured cities subtly highlighted (could be a small dot icon, slightly bolder, or in --ink)
+- Click a featured city → opens its modal
+
+### 6.4 Featured cities grid
+
+A grid of city cards. This is the main entry point to the stories.
+
+**Grid:**
+- 4 columns on desktop
+- 3 columns on tablet
+- 2 columns on mobile (small)
+- Gap: 12px
+
+**Card structure (per city):**
+- Cover photo, aspect-ratio 4:5, rounded 8px
+- Below image:
+  - City name in serif, --ink, 13px
+  - Metadata line in monospace 10px --rust: `CN · 2024 · 8 photos`
+
+**Card interaction:**
+- Hover: subtle scale (1.02) or slight lift (translateY -2px)
+- Click anywhere on card → opens city modal
+- Smooth Framer Motion transition
+
+---
+
+## 7. City Modal (the most important piece)
+
+When user clicks a featured city card or featured map pin, a modal opens.
+
+### Modal mechanics
+- Backdrop: `rgba(74, 27, 12, 0.35)` — semi-transparent --ink tone
+- Click backdrop OR ✕ button OR Escape key → closes modal
+- Modal panel: --cream-bg, rounded 12px, max-width 620px, max-height 90vh
+- Internal scroll within the modal (modal itself doesn't grow the page)
+- Smooth open/close animation (Framer Motion, 200-300ms)
+- Body scroll locked when modal open
+
+### Modal layout: three modes
+
+The modal auto-selects a layout mode based on the city's photo data.
+
+**Mode 1 — STORIES ONLY**
+- Triggered when: 1-4 photos AND every photo has a `story` field
+- Layout: City header → photos rendered as story blocks (no gallery row)
+- Use when the city has a few cherished photos worth talking about
+
+**Mode 2 — GALLERY ONLY**
+- Triggered when: 5+ photos AND no photo has a `story` field
+- Layout: City header → horizontal gallery row only
+- Use when the city is pure photo showcase
+
+**Mode 3 — GALLERY + STORIES (full treatment)**
+- Triggered when: 5+ photos AND at least one photo has a `story` field
+- Layout: City header → horizontal gallery → "— behind a few of them —" divider → story photos
+- Use for cities with both breadth and depth
+
+**Override option:**
+- Each city has an optional `mode: 'stories' | 'gallery' | 'full' | 'auto'` field
+- Default is `'auto'`. Setting any other value forces that mode regardless of photo count.
+
+### Modal structure (top to bottom)
+
+**A. Close bar**
+- Top of modal, small height
+- Left: monospace metadata `PORTUGAL · 2022`
+- Right: ✕ close icon, --rust
+
+**B. City header**
+- Italic serif tagline in --rust, 13px (e.g., "a city that sings in tile")
+- H2 city name in serif, 28-32px, --ink
+- 1-3 sentence overview paragraph in serif, --ink-soft, 13-14px
+
+**C. Gallery row (Modes 2 & 3 only)**
+
+Horizontal-scrolling photo strip.
+
+- Label line: left `— THE GALLERY · 12 PHOTOS`, right italic `scroll →`
+- Scroll container: `overflow-x: auto`, padding for breathing room
+- Photos arranged in a flex row with `width: max-content`
+- **Each photo: fixed HEIGHT (220px desktop, 180px tablet, 160px mobile), NATURAL WIDTH**
+  - Width = (natural_width / natural_height) × fixed_height
+  - This preserves the original aspect ratio without cropping
+  - Use Next.js `<Image>` with `style={{ height: '220px', width: 'auto' }}`
+- Gap between photos: 10px
+- Border-radius: 8px on each photo
+- Below each photo: monospace 10px caption in --ink-muted
+
+**Click a gallery photo → opens lightbox** (see section 8)
+
+**D. Divider (Mode 3 only)**
+- Centered italic serif text: `— behind a few of them —`
+- Padding above and below
+
+**E. Story photos (Modes 1 & 3)**
+
+Each photo with a `story` field gets rendered here as a story block.
+
+**Layout depends on photo orientation:**
+
+For each story photo, read its aspect ratio (`naturalWidth / naturalHeight`):
+
+- **Landscape (ratio > 1, e.g., 4:3, 16:9, 3:2):**
+  - Photo on top, full width of modal content area
+  - Caption/story paragraph below, italic serif, 13.5-14px, --ink, line-height 1.7
+  
+- **Square (ratio ≈ 1):**
+  - Treat as landscape (photo on top, text below)
+
+- **Portrait (ratio < 1, e.g., 3:4, 2:3):**
+  - Two-column layout: photo on one side (~180-220px wide), story on the other
+  - **Alternate sides:** 1st portrait story photo → photo LEFT / text RIGHT; 2nd → photo RIGHT / text LEFT; 3rd → LEFT again, etc.
+  - Track the alternation across the whole story list for that city, not just portraits
+  - Use `align-items: start` on the grid
+  - Add a small monospace meta line below the story text if useful
+
+Between story blocks: 28-32px vertical gap. Optionally a 0.5px --sand-deep divider line between them.
+
+**F. End marker**
+- 0.5px dashed --sand-deep top border
+- Centered italic serif: `— end of chapter —`
+
+### Modal behaviors summary
+| Action | Result |
+|---|---|
+| Click featured card | Open modal for that city |
+| Click featured map pin | Open modal for that city |
+| Click ✕ | Close modal |
+| Click backdrop outside modal | Close modal |
+| Press Escape | Close modal |
+| Click gallery photo | Open lightbox (full screen photo view) |
+| Click story photo | Open lightbox |
+| Scroll inside modal | Modal content scrolls, page below stays still |
+
+---
+
+## 8. Lightbox (full-screen photo view)
+
+Clicking any photo in the modal opens a lightbox.
+
+- Full viewport, near-black backdrop (`rgba(20, 10, 5, 0.92)`)
+- Single photo centered, max 90% width and 90% height
+- Photo preserves natural aspect ratio (no crop)
+- Below photo: monospace caption + (if present) italic serif story text
+- ✕ close button top-right
+- Arrow keys / on-screen arrows navigate between photos in the same city
+- Escape closes lightbox (returns to modal, modal still open)
+
+---
+
+## 9. Data Model
+
+All city and photo data lives in `/data/cities.ts` for v1.
+
+```typescript
+export type Photo = {
+  src: string;              // path under /public/images/
+  alt: string;              // accessibility alt text
+  caption?: string;         // short 1-line caption shown in gallery
+  story?: string;           // longer paragraph; presence triggers story section
+  width: number;            // natural width in px (for aspect ratio)
+  height: number;           // natural height in px
+};
+
+export type City = {
+  slug: string;             // unique id, used for URLs/anchors
+  name: string;             // display name e.g. "Lisbon"
+  country: string;          // full country name e.g. "Portugal"
+  countryCode: string;      // ISO code e.g. "PT"
+  year: number;             // year visited
+  featured: boolean;        // shows in featured grid AND as ring on map
+  mapCoords?: { x: number; y: number };  // SVG coords on stylized map
+  tagline?: string;         // italic subtitle in modal
+  overview?: string;        // 1-3 sentence intro paragraph
+  coverPhotoIndex?: number; // which photo to use as the card cover (default 0)
+  mode?: 'auto' | 'stories' | 'gallery' | 'full';  // default 'auto'
+  photos: Photo[];
+};
+
+export const cities: City[] = [
+  // ... entries
+];
+```
+
+### Computed stats (don't hardcode)
+At build time, compute and expose:
+- Total cities (= `cities.length`)
+- Total countries (= unique `countryCode` count)
+- Years active (= current year minus earliest `year`)
+- Earliest year (= min `year`)
+
+These power the inline stats line on the Journey page.
+
+### Country groupings for the ledger
+Group cities into 3 columns. Configurable, but a sensible default:
+- Column 1: China cities (countryCode === 'CN')
+- Column 2: US cities (countryCode === 'US')
+- Column 3: Everything else (sorted by country)
+
+### Image dimensions
+For every photo, the `width` and `height` fields are REQUIRED. They drive both the aspect-ratio layout in galleries/stories and the Next.js Image component. Use a simple script to read image dimensions on add.
+
+---
+
+## 10. Responsive Behavior
+
+### Breakpoints
+- Mobile: < 640px
+- Tablet: 640-1024px
+- Desktop: > 1024px
+
+### Specific responsive rules
+
+**Featured grid:**
+- Desktop: 4 columns
+- Tablet: 3 columns
+- Mobile: 2 columns
+
+**Gallery row (in modal):**
+- Photo height: 220px desktop / 180px tablet / 160px mobile
+- Horizontal scroll works the same on all sizes
+- On mobile, swipe gesture is native
+
+**Story blocks (in modal):**
+- Portrait stories on mobile: stack vertically (photo on top, text below) — no side-by-side
+- Landscape stories: same vertical stack on all sizes
+- Padding shrinks on mobile (24px → 16px)
+
+**Ledger:**
+- Desktop / tablet: 3 columns
+- Mobile: 1 column, stacked
+
+**Map:**
+- Scales with `width: 100%, height: auto` — works at all sizes
+- Tooltip behavior on mobile: tap to show name, tap again to open modal
+- Consider: simpler interaction on mobile, since pins are small
+
+**Modal:**
+- Desktop: max-width 620px, centered
+- Mobile: full width with small margin, max-height 95vh
+
+**Typography:**
+- H1 scales: 36px desktop → 32px tablet → 28px mobile
+- Body text stays 14-15px across all sizes (readability)
+
+---
+
+## 11. Performance & Image Handling
+
+### Image optimization
+- Use Next.js `<Image>` for ALL photos
+- Photos in featured grid: `loading="eager"` for above-fold, `loading="lazy"` for rest
+- Photos in modal gallery: `loading="lazy"` (modal isn't open yet on page load)
+- Set proper `sizes` attribute so Next picks the right resolution
+
+### Image source structure
+```
+/public/images/
+  /lisbon/
+    cover.jpg
+    01-alfama-tile.jpg
+    02-tram-28.jpg
+    ...
+  /chengdu/
+    cover.jpg
+    01-teahouse.jpg
+    ...
+```
+
+Convention: lowercase, hyphenated, prefixed with order number.
+
+### Lazy-load the modal content
+The city modals shouldn't render until opened. Use dynamic imports or conditional rendering. Only the featured grid's cover photos load on initial page visit.
+
+### Map performance
+The SVG map is inline (not an external file). Dots are simple `<circle>` elements. Should be lightweight even with 100+ dots.
+
+---
+
+## 12. Animations & Interactions
+
+Keep animations elegant and minimal. They should feel like the page is breathing, not performing.
+
+### On page load (Journey page)
+- Stagger-fade-in: header (delay 0) → map (delay 100ms) → ledger row (delay 200ms) → featured grid cards (delay 300ms, then 50ms between each card)
+- Each element fades in + slight Y translate (8-12px) over 400ms
+
+### On card hover (featured grid)
+- Scale to 1.02 OR translateY(-2px)
+- Transition: 200ms ease-out
+- Cursor: pointer
+
+### Modal open/close
+- Backdrop fades in over 200ms
+- Modal panel: scale from 0.96 to 1.0, opacity 0 to 1, over 250ms with ease-out
+- Reverse on close
+
+### Gallery horizontal scroll
+- Native smooth scrolling (CSS `scroll-behavior: smooth`)
+- On mobile: native touch swipe
+- Optional: subtle scroll-snap to photo edges
+
+### Map pin hover
+- Featured pin: ring scales from 6px to 8px radius over 150ms
+- Tooltip fades in with slight Y translate
+
+### Don't add
+- Parallax on scroll (too trendy for this aesthetic)
+- Heavy entrance animations on every section
+- Hover effects on non-interactive elements
+
+---
+
+## 13. Accessibility
+
+- All images have `alt` text (the `Photo.alt` field)
+- Modal is a proper dialog with `role="dialog"`, `aria-modal="true"`
+- Focus trap inside modal when open; return focus to triggering card on close
+- Keyboard navigation: Tab through cards, Enter/Space to open modal, Escape to close
+- Map pins are buttons with `aria-label="View [city name]"`
+- Color contrast meets WCAG AA (--ink-soft on --cream-bg passes; verify --ink-muted)
+- Respect `prefers-reduced-motion`: disable Framer Motion animations, use instant transitions
+
+---
+
+## 14. File Structure
+
+```
+/app
+  /page.tsx                   → Home
+  /journey/page.tsx           → Journey gallery page
+  /layout.tsx                 → Root layout, nav
+  /globals.css                → Tailwind + CSS variables
+
+/components
+  /nav/TopNav.tsx
+  /home/Hero.tsx
+  /home/Intro.tsx
+  /home/FeaturedStrip.tsx
+  /journey/PageHeader.tsx
+  /journey/StatsLine.tsx
+  /journey/FootprintMap.tsx
+  /journey/Ledger.tsx
+  /journey/FeaturedGrid.tsx
+  /journey/CityCard.tsx
+  /journey/CityModal.tsx
+  /journey/GalleryRow.tsx
+  /journey/StoryBlock.tsx
+  /journey/Lightbox.tsx
+  /ui/                        → shadcn primitives
+
+/data
+  /cities.ts                  → all city + photo data
+  /site.ts                    → site name, tagline, nav links
+
+/lib
+  /computeStats.ts            → derive stats from cities array
+  /modeForCity.ts             → decide which modal mode to use
+  /groupForLedger.ts          → group cities for the ledger columns
+
+/public
+  /images/[city-slug]/...
+  /fonts/                     → self-hosted serif + mono fonts
+
+/types
+  /index.ts                   → City, Photo types (re-export from data/cities.ts)
+```
+
+---
+
+## 15. Build Order (suggested)
+
+Do it in this order — each step gives you something visible:
+
+1. **Set up the project**
+   - Next.js + TypeScript + Tailwind + Framer Motion + shadcn/ui
+   - Pick & install fonts (Cormorant Garamond + JetBrains Mono are good defaults)
+   - Set up CSS variables in `globals.css`
+   - Build the TopNav and basic layout
+
+2. **Seed data**
+   - Create `/data/cities.ts` with 3-4 example cities (real or placeholder)
+   - Include at least one of each: stories-only city, gallery-only city, full-mode city
+   - Use placeholder images for now
+
+3. **Home page**
+   - Hero, Intro
+   - Get the typography and color palette feeling right here first
+
+4. **Journey page — skeleton**
+   - Page header with computed stats line
+   - Stub components for map, ledger, featured grid (no styling yet)
+
+5. **Featured grid + cards**
+   - Build the grid of city cards
+   - Wire data through
+   - Add hover effects
+
+6. **City modal — basic shell**
+   - Click card → open modal with header + close button
+   - Wire the open/close mechanics
+   - Focus trap + escape key
+
+7. **Gallery row inside modal**
+   - Implement fixed-height / natural-width horizontal scroll
+   - Test with mixed orientation photos
+
+8. **Story blocks inside modal**
+   - Detect orientation per photo
+   - Implement landscape (text below) and portrait (text beside) layouts
+   - Implement alternating sides for portraits
+
+9. **Modal mode logic**
+   - Implement the `modeForCity` helper
+   - Make sure all three modes render correctly
+
+10. **Footprint SVG map**
+    - Build the SVG with continent paths
+    - Render dots from city data using `mapCoords`
+    - Featured cities get rings + click handlers
+    - Wire featured pin clicks to open modals
+
+11. **Ledger accordion**
+    - Build the closed/open states
+    - Group cities into columns
+    - Wire featured city clicks to modals
+
+12. **Lightbox**
+    - Click a photo inside modal → opens lightbox
+    - Arrow nav between photos in same city
+
+13. **Responsive polish**
+    - Test at mobile, tablet, desktop
+    - Adjust photo heights, grid columns, modal padding
+
+14. **Animations**
+    - Stagger-fade page load
+    - Modal open/close
+    - Card hovers
+
+15. **Performance pass**
+    - Lazy-load modal content
+    - Verify Next.js Image sizes are correct
+    - Lighthouse audit
+
+16. **Real content**
+    - Replace placeholder cities and photos with real ones
+    - Hand-place `mapCoords` for each city on the SVG map
+
+---
+
+## 16. Things To Get Right (the make-or-break details)
+
+- **No cropping. Ever.** Photos display in their natural aspect ratio. Fix height in the gallery row, let width be whatever it needs.
+- **Fonts matter.** Don't default to Inter / Arial. Pick a real serif and commit.
+- **The map is hand-drawn vibe, not Google Maps.** Don't import Mapbox. Don't use real lat/long. Hand-place dots.
+- **The modal should feel like opening a chapter** — calm transition, generous padding inside, content scrolls smoothly.
+- **Alternate sides for portrait stories** — track which side the LAST portrait story used and flip for the next one. Keeps the rhythm editorial.
+- **Captions are sacred** — short, monospace, all lowercase, like a margin note.
+- **Stories are intimate** — italic serif, like handwriting given typeface form.
+- **The ledger is a footprint, not a brag** — let unphotographed cities sit there in honest typography. The volume is the impact.
+
+---
+
+## 17. What's NOT in this build but in the future
+
+For clarity, do not add:
+- Database (Supabase / Postgres) — use TS file for now
+- Authentication
+- Admin panel
+- Booking system / Stripe / payments
+- Email
+- Blog or tips section
+- Analytics (will add later)
+- Multi-language support
+- Real interactive maps (no Mapbox / Google Maps)
+- Social sharing buttons
+- Comments
+
+These come in Phase 2 and beyond.
+
+---
+
+## 18. Definition of Done (for this phase)
+
+- Home page loads, looks intentional, feels warm and editorial
+- Journey page shows stats, map, ledger, and featured grid
+- All three modal modes render correctly with real or placeholder data
+- Mixed-orientation photos display without cropping in both gallery row and story section
+- Portrait story photos alternate sides
+- Mobile and desktop both feel polished
+- Modal opens/closes smoothly with keyboard and click controls
+- No console errors, no layout shifts, Lighthouse > 90 on Performance and Accessibility
+
+---
+
+*End of spec.*
