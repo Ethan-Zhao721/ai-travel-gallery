@@ -9,15 +9,23 @@ A two-page portfolio site (Home + Journey) showcasing personal travel photograph
 ### What this is
 A personal portfolio website that displays the breadth of my travel (60+ cities across 12+ countries) and the depth of selected stories. Photo-first, story-supported, designed to feel like a thoughtful travel diary.
 
+### Requirements documentation structure
+- This file is the high-level project functional requirements document. It should explain the full product direction, primary pages, design rules, core data model, and definition of done.
+- Each major feature should have its own detailed requirements file when it becomes complex enough to need implementation notes.
+- Feature-level requirements files must include both the desired behavior and the implementation status so it is clear what is planned, what exists, and what still needs work.
+- Current feature-level requirements:
+  - `/photo-upload-requirements.md` — admin photo upload, local image processing, IndexedDB storage, and Journey modal integration
+
 ### Pages
 - **Home** — hero with intro, brief about-me, link to Journey
 - **Journey** — the main gallery experience (footprint + featured cities)
+- **Country detail** — visited country page with visited cities and matching gallery content
+- **Admin** — local/private photo upload panel
 
 ### Out of scope (for now)
 - Tour booking system
 - Blog / Tips section
 - Payments
-- Admin dashboard
 - Multi-language
 - in the future I might adding some photos with my clients that would be a different section
 
@@ -27,20 +35,23 @@ These will be added in later phases. Build with future expansion in mind, but do
 
 ## 2. Tech Stack
 
-- **Framework:** Next.js 14+ (App Router) with TypeScript
+- **Framework:** React with Create React App and TypeScript
+- **Routing:** React Router
 - **Styling:** Tailwind CSS
 - **Animation:** Framer Motion
-- **Components:** shadcn/ui (for modal/dialog primitives)
-- **Image optimization:** Next.js `<Image>` component (built-in)
+- **Map rendering:** D3 geo projection with TopoJSON world data
+- **Local upload storage:** IndexedDB through `idb`
+- **Components:** Custom React components
+- **Image optimization:** Client-side canvas resizing for admin uploads; bundled static images for shipped gallery content
 - **Hosting:** Vercel
-- **Image storage (initially):** Local `/public/images/` folder. Move to Supabase Storage or Cloudinary in a later phase.
+- **Image storage (initially):** Local `/public/images/` folder for bundled photos and browser-local IndexedDB for admin uploads. Move to durable cloud object storage in a later phase.
 - **Data source (initially):** `/data/visited.json` drives the Journey footprint map, counts, and city ledger. Typed city story/photo content can remain in `/data/cities.ts` until it moves to a database later.
 
 ### Why this stack
-- Next.js gives image optimization for free — critical when displaying many photos
 - TypeScript prevents data shape errors when wiring photos to cities
 - Tailwind keeps the design system consistent
 - Framer Motion handles the smooth modal open/close + scroll animations
+- IndexedDB supports larger local image blobs than `localStorage`
 
 ---
 
@@ -99,6 +110,8 @@ These will be added in later phases. Build with future expansion in mind, but do
 ```
 /                    → Home page
 /journey             → Gallery page (main experience)
+/journey/country/:countrySlug → Visited country detail page
+/admin               → Private/local admin photo upload page
 /about               → Optional, can be a section on Home for v1
 ```
 
@@ -327,7 +340,7 @@ Horizontal-scrolling photo strip.
 - **Each photo: fixed HEIGHT (220px desktop, 180px tablet, 160px mobile), NATURAL WIDTH**
   - Width = (natural_width / natural_height) × fixed_height
   - This preserves the original aspect ratio without cropping
-  - Use Next.js `<Image>` with `style={{ height: '220px', width: 'auto' }}`
+  - Use an image element or project image component with fixed height and natural computed width
 - Gap between photos: 10px
 - Border-radius: 8px on each photo
 - Below each photo: monospace 10px caption in --ink-muted
@@ -397,6 +410,7 @@ Clicking any photo in the modal opens a lightbox.
 ## 9. Data Model
 
 All city and photo data lives in `/data/cities.ts` for v1.
+Photo upload requirements and current browser-local upload behavior are documented in `/photo-upload-requirements.md`.
 
 ```typescript
 export type Photo = {
@@ -443,7 +457,8 @@ Group cities into 3 columns. Configurable, but a sensible default:
 - Column 3: Everything else (sorted by country)
 
 ### Image dimensions
-For every photo, the `width` and `height` fields are REQUIRED. They drive both the aspect-ratio layout in galleries/stories and the Next.js Image component. Use a simple script to read image dimensions on add.
+For every photo, the `width` and `height` fields are REQUIRED. They drive aspect-ratio layout in galleries/stories and keep mixed-orientation photos from cropping unexpectedly. Use a simple script to read image dimensions on add.
+Admin-uploaded photos must also store `width` and `height` when saved so city modal thumbnails preserve their natural aspect ratio.
 
 ---
 
@@ -493,10 +508,10 @@ For every photo, the `width` and `height` fields are REQUIRED. They drive both t
 ## 11. Performance & Image Handling
 
 ### Image optimization
-- Use Next.js `<Image>` for ALL photos
+- Use client-side resized display images for admin uploads where available
+- Bundled static photos must include dimensions so the UI can preserve aspect ratio
 - Photos in featured grid: `loading="eager"` for above-fold, `loading="lazy"` for rest
 - Photos in modal gallery: `loading="lazy"` (modal isn't open yet on page load)
-- Set proper `sizes` attribute so Next picks the right resolution
 
 ### Image source structure
 ```
@@ -571,13 +586,12 @@ Keep animations elegant and minimal. They should feel like the page is breathing
 ## 14. File Structure
 
 ```
-/app
-  /page.tsx                   → Home
-  /journey/page.tsx           → Journey gallery page
-  /layout.tsx                 → Root layout, nav
-  /globals.css                → Tailwind + CSS variables
+/src
+  /App.tsx                    → React Router routes
+  /index.tsx                  → BrowserRouter entry point
+  /index.css                  → Tailwind + CSS variables
 
-/components
+  /components
   /nav/TopNav.tsx
   /home/Hero.tsx
   /home/Intro.tsx
@@ -592,23 +606,30 @@ Keep animations elegant and minimal. They should feel like the page is breathing
   /journey/GalleryRow.tsx
   /journey/StoryBlock.tsx
   /journey/Lightbox.tsx
-  /ui/                        → shadcn primitives
+  /admin/AdminPage.tsx
 
-/data
+  /data
   /cities.ts                  → all city + photo data
+  /visited.json               → visited countries, cities/places, coordinates, starred flags
   /site.ts                    → site name, tagline, nav links
 
-/lib
+  /lib
   /computeStats.ts            → derive stats from cities array
   /modeForCity.ts             → decide which modal mode to use
   /groupForLedger.ts          → group cities for the ledger columns
+  /visitedPlaces.ts           → parse visited JSON into shared Journey data
+  /countryRoutes.ts           → country slug helpers
+  /uploadedPhotos.ts          → IndexedDB upload storage helpers
+  /imageUtils.ts              → client image resizing
 
 /public
   /images/[city-slug]/...
-  /fonts/                     → self-hosted serif + mono fonts
 
-/types
+  /types
   /index.ts                   → City, Photo types (re-export from data/cities.ts)
+
+/server
+  /presign.js                 → experimental S3 presign endpoint for future durable uploads
 ```
 
 ---
@@ -618,9 +639,9 @@ Keep animations elegant and minimal. They should feel like the page is breathing
 Do it in this order — each step gives you something visible:
 
 1. **Set up the project**
-   - Next.js + TypeScript + Tailwind + Framer Motion + shadcn/ui
+   - React + TypeScript + Tailwind + Framer Motion + React Router
    - Pick & install fonts (Cormorant Garamond + JetBrains Mono are good defaults)
-   - Set up CSS variables in `globals.css`
+   - Set up CSS variables in `index.css`
    - Build the TopNav and basic layout
 
 2. **Seed data**
@@ -684,9 +705,9 @@ Do it in this order — each step gives you something visible:
     - Card hovers
 
 15. **Performance pass**
-    - Lazy-load modal content
-    - Verify Next.js Image sizes are correct
-    - Lighthouse audit
+   - Lazy-load modal content
+   - Verify image dimensions and display sizes are correct
+   - Lighthouse audit
 
 16. **Real content**
     - Replace placeholder cities and photos with real ones
@@ -711,8 +732,7 @@ Do it in this order — each step gives you something visible:
 
 For clarity, do not add:
 - Database (Supabase / Postgres) — use TS file for now
-- Authentication
-- Admin panel
+- Production authentication beyond the current local admin guard
 - Booking system / Stripe / payments
 - Email
 - Blog or tips section

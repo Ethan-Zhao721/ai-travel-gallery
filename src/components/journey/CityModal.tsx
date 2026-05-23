@@ -3,7 +3,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useState } from 'react';
 import { City } from '../../types';
-import { getUploadedPhotosForCity } from '../../lib/uploadedPhotos';
+import { getUploadedPhotosForCity, UploadedPhoto } from '../../lib/uploadedPhotos';
 import { modeForCity } from '../../lib/modeForCity';
 
 type CityModalProps = {
@@ -14,6 +14,7 @@ type CityModalProps = {
 
 export function CityModal({ city, open, onClose }: CityModalProps) {
   const [selectedPhotoIndex, setSelectedPhotoIndex] = useState(0);
+  const [uploadedPhotos, setUploadedPhotos] = useState<UploadedPhoto[]>([]);
 
   useEffect(() => {
     if (!open) {
@@ -34,12 +35,31 @@ export function CityModal({ city, open, onClose }: CityModalProps) {
     setSelectedPhotoIndex(0);
   }, [city]);
 
+  useEffect(() => {
+    let mounted = true;
+
+    if (!city) {
+      setUploadedPhotos([]);
+      return () => {
+        mounted = false;
+      };
+    }
+
+    getUploadedPhotosForCity(city.slug).then((list) => {
+      if (mounted) setUploadedPhotos(list);
+    });
+
+    return () => {
+      mounted = false;
+    };
+  }, [city]);
+
   if (!city) {
     return null;
   }
 
   const mode = modeForCity(city);
-  const uploadedPhotos = getUploadedPhotosForCity(city.slug);
+
   const galleryPhotos = [...uploadedPhotos, ...city.photos];
   const storyPhotos = galleryPhotos.filter((photo) => photo.story);
 
@@ -114,19 +134,22 @@ export function CityModal({ city, open, onClose }: CityModalProps) {
                   </div>
 
                   <div className="no-scrollbar flex gap-3 overflow-x-auto pb-2">
-                    {galleryPhotos.map((photo, index) => (
-                      <button
-                        key={photo.src}
-                        type="button"
-                        onClick={() => setSelectedPhotoIndex(index)}
-                        className={`inline-flex h-[110px] w-auto shrink-0 overflow-hidden rounded-3xl border transition duration-200 focus:outline-none ${
-                          selectedPhotoIndex === index ? 'border-ink shadow-soft' : 'border-transparent'
-                        }`}
-                        style={{ width: `${(photo.width / photo.height) * 110}px` }}
-                      >
-                        <img src={photo.src} alt={photo.alt} className="h-full w-full object-cover" />
-                      </button>
-                    ))}
+                    {galleryPhotos.map((photo, index) => {
+                      const thumbWidth = photo.width && photo.height ? `${(photo.width / photo.height) * 110}px` : '110px';
+                      return (
+                        <button
+                          key={photo.src}
+                          type="button"
+                          onClick={() => setSelectedPhotoIndex(index)}
+                          className={`inline-flex h-[110px] w-auto shrink-0 overflow-hidden rounded-3xl border transition duration-200 focus:outline-none ${
+                            selectedPhotoIndex === index ? 'border-ink shadow-soft' : 'border-transparent'
+                          }`}
+                          style={{ width: thumbWidth }}
+                        >
+                          <img src={photo.src} alt={photo.alt} className="h-full w-full object-cover" />
+                        </button>
+                      );
+                    })}
                   </div>
                 </section>
               )}
@@ -140,7 +163,7 @@ export function CityModal({ city, open, onClose }: CityModalProps) {
               {(mode === 'stories' || mode === 'full') && storyPhotos.length > 0 && (
                 <div className="mt-8 space-y-8">
                   {storyPhotos.map((photo, index) => {
-                    const isPortrait = photo.width / photo.height < 1;
+                    const isPortrait = photo.width && photo.height ? photo.width / photo.height < 1 : false;
                     const isReverse = isPortrait && index % 2 === 1;
 
                     if (isPortrait) {

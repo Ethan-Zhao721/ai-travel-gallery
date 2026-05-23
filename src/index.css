@@ -38,6 +38,10 @@ body {
   box-sizing: border-box;
 }
 
+*:focus {
+  outline: none;
+}
+
 ::selection {
   background: rgba(216, 90, 48, 0.18);
 }

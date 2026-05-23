@@ -1,9 +1,22 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { cities } from '../../data/cities';
-import { addUploadedPhoto, getUploadedPhotos, getUploadedPhotosForCity, UploadedPhoto } from '../../lib/uploadedPhotos';
-import { City } from '../../types';
+import visitedData from '../../data/visited.json';
+import cityStyles from '../../data/cityStyles.json';
+import { galleryStyles } from '../../data/galleryStyles';
+import { addUploadedPhoto, deleteUploadedPhoto, getUploadedPhotos, UploadedPhoto } from '../../lib/uploadedPhotos';
+import { resizeImageFile } from '../../lib/imageUtils';
+
+type VisitedEntry = { name: string; coordinates: [number, number]; starred?: boolean };
+
+const countries = Object.keys(visitedData).sort((a, b) => a.localeCompare(b));
+
+const citiesByCountry = Object.fromEntries(
+  (Object.entries(visitedData) as [string, VisitedEntry[]][]).map(([country, cities]) => [
+    country,
+    cities.map((city) => ({ name: city.name, slug: city.name.toLowerCase().replace(/\s+/g, '-') })),
+  ])
+);
 
 const ADMIN_PASSWORD = 'traveladmin';
 
@@ -39,17 +52,28 @@ export function AdminPage() {
   const [authenticated, setAuthenticated] = useState(false);
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
-  const [selectedCitySlug, setSelectedCitySlug] = useState(cities[0]?.slug ?? '');
+  const [selectedCountry, setSelectedCountry] = useState(countries[0] ?? '');
+  const [selectedCitySlug, setSelectedCitySlug] = useState(
+    citiesByCountry[countries[0] ?? '']?.[0]?.slug ?? ''
+  );
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [caption, setCaption] = useState('');
   const [story, setStory] = useState('');
   const [uploads, setUploads] = useState<UploadedPhoto[]>([]);
 
+  const citiesForCountry = useMemo(() => citiesByCountry[selectedCountry] ?? [], [selectedCountry]);
+
   const selectedCity = useMemo(
-    () => cities.find((city) => city.slug === selectedCitySlug) ?? cities[0],
-    [selectedCitySlug]
+    () => citiesForCountry.find((city) => city.slug === selectedCitySlug) ?? citiesForCountry[0],
+    [citiesForCountry, selectedCitySlug]
   );
+
+  const handleCountryChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
+    const country = event.target.value;
+    setSelectedCountry(country);
+    setSelectedCitySlug(citiesByCountry[country]?.[0]?.slug ?? '');
+  };
 
   useEffect(() => {
     if (typeof window === 'undefined') {
@@ -58,13 +82,13 @@ export function AdminPage() {
 
     if (localStorage.getItem('travel-gallery-admin-authenticated') === 'true') {
       setAuthenticated(true);
-      setUploads(getUploadedPhotos());
+      getUploadedPhotos().then((list) => setUploads(list));
     }
   }, []);
 
   useEffect(() => {
     if (authenticated) {
-      setUploads(getUploadedPhotos());
+      getUploadedPhotos().then((list) => setUploads(list));
     }
   }, [authenticated]);
 
@@ -76,7 +100,7 @@ export function AdminPage() {
       if (typeof window !== 'undefined') {
         localStorage.setItem('travel-gallery-admin-authenticated', 'true');
       }
-      setUploads(getUploadedPhotos());
+      getUploadedPhotos().then((list) => setUploads(list));
       return;
     }
     setError('Incorrect password.');
@@ -110,22 +134,31 @@ export function AdminPage() {
     }
 
     try {
-      const src = await fileToDataUrl(file);
-      const { width, height } = await getImageSize(src);
-      const upload: UploadedPhoto = {
+      // create resized blobs: thumb and medium; keep original as blob
+      const originalBlob = file;
+      const thumbBlob = await resizeImageFile(file, 400);
+      const mediumBlob = await resizeImageFile(file, 1400);
+      const previewUrl = URL.createObjectURL(mediumBlob);
+      const { width, height } = await getImageSize(previewUrl);
+      URL.revokeObjectURL(previewUrl);
+      // build stored photo record
+      const stored = {
         id: makeId(),
         citySlug: selectedCitySlug,
-        src,
         alt: caption || `${selectedCity?.name} photo`,
         caption: caption || undefined,
         story: story || undefined,
         width,
         height,
         createdAt: Date.now(),
+        thumb: thumbBlob,
+        medium: mediumBlob,
+        original: originalBlob,
       };
 
-      addUploadedPhoto(upload);
-      setUploads(getUploadedPhotos());
+      await addUploadedPhoto(stored as any);
+      const list = await getUploadedPhotos();
+      setUploads(list);
       setFile(null);
       setPreview(null);
       setCaption('');
@@ -136,10 +169,13 @@ export function AdminPage() {
     }
   };
 
-  const cityUploads = useMemo(
-    () => (selectedCitySlug ? getUploadedPhotosForCity(selectedCitySlug) : []),
-    [selectedCitySlug, uploads]
-  );
+  const handleDelete = async (id: string) => {
+    await deleteUploadedPhoto(id);
+    const list = await getUploadedPhotos();
+    setUploads(list);
+  };
+
+  const cityUploads = useMemo(() => uploads.filter((u) => u.citySlug === selectedCitySlug), [uploads, selectedCitySlug]);
 
   if (!authenticated) {
     return (
@@ -188,19 +224,45 @@ export function AdminPage() {
           <h2 className="mb-4 text-xl font-semibold text-ink">Upload a photo</h2>
           <form onSubmit={handleUpload} className="space-y-5">
             <label className="block text-sm text-ink-muted">
+              Country
+              <select
+                value={selectedCountry}
+                onChange={handleCountryChange}
+                className="mt-2 w-full rounded-3xl border border-sand-deep bg-sand px-4 py-3 text-sm text-ink outline-none"
+              >
+                {countries.map((country) => (
+                  <option key={country} value={country}>
+                    {country}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="block text-sm text-ink-muted">
               City
               <select
                 value={selectedCitySlug}
                 onChange={(event) => setSelectedCitySlug(event.target.value)}
                 className="mt-2 w-full rounded-3xl border border-sand-deep bg-sand px-4 py-3 text-sm text-ink outline-none"
               >
-                {cities.map((city) => (
+                {citiesForCountry.map((city) => (
                   <option key={city.slug} value={city.slug}>
                     {city.name}
                   </option>
                 ))}
               </select>
             </label>
+
+            {selectedCity ? (() => {
+              const style = galleryStyles.find((s) => s.id === ((cityStyles as Record<string, string>)[selectedCitySlug] ?? 'organic'));
+              return style ? (
+                <div className="rounded-2xl border border-sand-deep bg-sand px-4 py-3">
+                  <p className="text-[11px] font-mono uppercase tracking-[0.2em] text-ink-muted">Display style</p>
+                  <p className="mt-1 text-sm font-medium text-terracotta">{style.name}</p>
+                  <p className="mt-0.5 text-[11px] text-ink-muted">{style.description}</p>
+                  <p className="mt-1.5 text-[10px] font-mono text-ink-muted/60">Edit cityStyles.json to change</p>
+                </div>
+              ) : null;
+            })() : null}
 
             <label className="block text-sm text-ink-muted">
               Photo file
@@ -262,10 +324,22 @@ export function AdminPage() {
             ) : (
               cityUploads.map((upload) => (
                 <div key={upload.id} className="rounded-3xl border border-sand-deep bg-sand p-4">
-                  <p className="font-semibold text-ink">{upload.caption || 'Uploaded photo'}</p>
-                  <p className="text-xs uppercase tracking-[0.24em] text-ink-muted">
-                    {selectedCity?.name}
-                  </p>
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="font-semibold text-ink">{upload.caption || 'Uploaded photo'}</p>
+                    <button
+                      type="button"
+                      onClick={() => handleDelete(upload.id)}
+                      className="shrink-0 rounded-full px-3 py-1 text-xs text-rose-500 transition hover:bg-rose-50"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                  <div className="mt-1 flex items-center gap-3">
+                    <p className="text-xs uppercase tracking-[0.24em] text-ink-muted">{selectedCity?.name}</p>
+                    <span className="rounded-full bg-terracotta/10 px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.18em] text-terracotta">
+                      {galleryStyles.find((s) => s.id === ((cityStyles as Record<string, string>)[selectedCitySlug] ?? 'organic'))?.name ?? 'Journal Float'}
+                    </span>
+                  </div>
                 </div>
               ))
             )}
