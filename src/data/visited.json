@@ -1,0 +1,305 @@
+{
+  "Thailand": [
+    {
+      "name": "Chiang Mai",
+      "coordinates": [
+        98.9817,
+        18.7883
+      ]
+    },
+    {
+      "name": "Bangkok",
+      "coordinates": [
+        100.5018,
+        13.7563
+      ]
+    },
+    {
+      "name": "Pattaya",
+      "coordinates": [
+        100.9925,
+        12.9236
+      ]
+    }
+  ],
+  "China": [
+    {
+      "name": "Chengdu",
+      "coordinates": [
+        104.0665,
+        30.5728
+      ]
+    },
+    {
+      "name": "Shenyang",
+      "starred": true,
+      "coordinates": [
+        123.4315,
+        41.8057
+      ]
+    },
+    {
+      "name": "Beijing",
+      "coordinates": [
+        116.4074,
+        39.9042
+      ]
+    },
+    {
+      "name": "Shanghai",
+      "coordinates": [
+        121.4737,
+        31.2304
+      ]
+    },
+    {
+      "name": "Xian",
+      "coordinates": [
+        108.9398,
+        34.3416
+      ]
+    },
+    {
+      "name": "Guangzhou",
+      "coordinates": [
+        113.2644,
+        23.1291
+      ]
+    },
+    {
+      "name": "Chongqing",
+      "coordinates": [
+        106.553,
+        29.5628
+      ]
+    },
+    {
+      "name": "Nanchang",
+      "coordinates": [
+        115.8531,
+        28.684
+      ]
+    },
+    {
+      "name": "Hong Kong",
+      "coordinates": [
+        114.1694,
+        22.3193
+      ]
+    },
+    {
+      "name": "Macau",
+      "coordinates": [
+        113.5439,
+        22.1987
+      ]
+    }
+  ],
+  "United States of America": [
+    {
+      "name": "Arizona",
+      "starred": true,
+      "coordinates": [
+        -112.074,
+        33.4484
+      ]
+    },
+    {
+      "name": "Pennsylvania",
+      "starred": true,
+      "coordinates": [
+        -77.1945,
+        41.2033
+      ]
+    },
+    {
+      "name": "Virginia",
+      "coordinates": [
+        -77.436,
+        37.5407
+      ]
+    },
+    {
+      "name": "California",
+      "coordinates": [
+        -119.4179,
+        36.7783
+      ]
+    },
+    {
+      "name": "Utah",
+      "coordinates": [
+        -111.0937,
+        39.321
+      ]
+    },
+    {
+      "name": "Florida",
+      "coordinates": [
+        -81.5158,
+        27.6648
+      ]
+    },
+    {
+      "name": "Arkansas",
+      "coordinates": [
+        -92.199,
+        34.799
+      ]
+    },
+    {
+      "name": "Texas",
+      "coordinates": [
+        -99.9018,
+        31.9686
+      ]
+    },
+    {
+      "name": "Nevada",
+      "coordinates": [
+        -116.4194,
+        38.8026
+      ]
+    },
+    {
+      "name": "Tennessee",
+      "coordinates": [
+        -86.5804,
+        35.5175
+      ]
+    },
+    {
+      "name": "Alaska",
+      "coordinates": [
+        -149.4937,
+        64.2008
+      ]
+    },
+    {
+      "name": "Missouri",
+      "coordinates": [
+        -91.8318,
+        37.9643
+      ]
+    },
+    {
+      "name": "Wyoming",
+      "coordinates": [
+        -107.2903,
+        43.076
+      ]
+    },
+    {
+      "name": "New Mexico",
+      "coordinates": [
+        -106.0181,
+        34.5199
+      ]
+    },
+    {
+      "name": "Massachusetts",
+      "coordinates": [
+        -71.3824,
+        42.4072
+      ]
+    },
+    {
+      "name": "Rhode Island",
+      "coordinates": [
+        -71.4774,
+        41.5801
+      ]
+    }
+  ],
+  "United Kingdom": [
+    {
+      "name": "Edinburgh",
+      "coordinates": [
+        -3.1883,
+        55.9533
+      ]
+    },
+    {
+      "name": "Brighton",
+      "coordinates": [
+        -0.1406,
+        50.8225
+      ]
+    },
+    {
+      "name": "London",
+      "starred": true,
+      "coordinates": [
+        -0.1276,
+        51.5074
+      ]
+    },
+    {
+      "name": "Cambridge",
+      "coordinates": [
+        0.1218,
+        52.2053
+      ]
+    }
+  ],
+  "Portugal": [
+    {
+      "name": "Porto",
+      "coordinates": [
+        -8.6291,
+        41.1579
+      ]
+    },
+    {
+      "name": "Lisbon",
+      "coordinates": [
+        -9.1393,
+        38.7223
+      ]
+    }
+  ],
+  "France": [
+    {
+      "name": "Paris",
+      "coordinates": [
+        2.3522,
+        48.8566
+      ]
+    }
+  ],
+  "Spain": [
+    {
+      "name": "Barcelona",
+      "coordinates": [
+        2.1734,
+        41.3851
+      ]
+    }
+  ],
+  "Greece": [
+    {
+      "name": "Athens",
+      "coordinates": [
+        23.7275,
+        37.9838
+      ]
+    }
+  ],
+  "Italy": [
+    {
+      "name": "Rome",
+      "coordinates": [
+        12.4964,
+        41.9028
+      ]
+    },
+    {
+      "name": "Florence",
+      "coordinates": [
+        11.2558,
+        43.7696
+      ]
+    }
+  ],
+  "Vatican City": []
+}

@@ -34,7 +34,7 @@ These will be added in later phases. Build with future expansion in mind, but do
 - **Image optimization:** Next.js `<Image>` component (built-in)
 - **Hosting:** Vercel
 - **Image storage (initially):** Local `/public/images/` folder. Move to Supabase Storage or Cloudinary in a later phase.
-- **Data source (initially):** A typed TypeScript data file (`/data/cities.ts`). Move to a database later.
+- **Data source (initially):** `/data/visited.json` drives the Journey footprint map, counts, and city ledger. Typed city story/photo content can remain in `/data/cities.ts` until it moves to a database later.
 
 ### Why this stack
 - Next.js gives image optimization for free — critical when displaying many photos
@@ -171,40 +171,63 @@ This is the centerpiece. Goal: fit in roughly 2 screens of vertical scroll.
 - H1: `Everywhere I've been` (or similar — make configurable)
 - Italic subtitle line containing the stats: `67 cities · 12 countries · 4 continents · since 2014`
 - Stats are computed dynamically from the data, not hardcoded
+- Header and footprint map share one continuous full-width warm sand band with no gap, label bar, or card boundary between them
 
 ### 6.2 Footprint map (SVG, custom-built)
 
 A stylized, hand-drawn world map in SVG.
 
 **Visual style:**
-- Continent outlines as soft blobs with dashed strokes (`stroke-dasharray="2,3"`)
-- Continents filled with --sand-deep
-- Stroke color --rust at 0.8px
-- Background of the map container: --sand with 12px padding and rounded corners
+- Country silhouettes use quiet fills and fine warm strokes
+- Visited countries carry a lighter fill and stronger stroke than the world base
+- City pins use --terracotta so the visited footprint stays dominant
+- Background of the map container blends into the Journey header band without separate rounded-card padding
+- Start with the full world map visible so the travel footprint reads in geographic context
+- Render the world as clean filled country silhouettes with faint country outlines
+- Light up visited country silhouettes with a warmer fill and stronger stroke behind the marker circles
+- Read visited countries from `/data/visited.json` and render one glowing country-level circle per visited country
+- Size country circles with a capped population-weighted scale so large-population countries can stand out while smaller European countries stay compact
+- Country circles stay filled and use centered compact country labels; city counts stay in tooltip and country pages
+- Alaska renders as its own small highlighted state marker on the world map and links to the United States detail page
+- Clicking a visited country circle navigates to that country's Journey detail page
+- Antarctic and Antarctic territory shapes stay excluded so the world map does not waste vertical space
 
 **Dots:**
-- Every visited city is a dot
-- **Non-featured cities:** 2px radius, --terracotta, opacity 0.7
-- **Featured cities:** A solid 3px filled circle inside a hollow 6px ring, both --terracotta
-- Optionally, a tiny italic Georgia label next to featured-city dots
+- Country marker positions are computed from the average `[longitude, latitude]` of that country's visited cities in `/data/visited.json`
+- The map must not add fallback or sample city pins from `/data/cities.ts`
+- City-level dots are not shown on the overview map; city lists live on the country detail page
 
 **Interactivity:**
-- Hover on a featured dot → tooltip showing city name
-- Click on a featured dot → opens that city's modal (same as clicking a card)
-- Non-featured dots are decorative only (no interaction)
+- Hover on a visited country circle -> tooltip showing country name and city count
+- Hover on a country circle -> subtle glow/scale response
+- Respect reduced-motion preferences for the glow animation
+- Click a visited country circle -> open `/journey/country/:countrySlug`
+
+**Country detail page:**
+- `/journey/country/:countrySlug` is generated from visited countries in `/data/visited.json`
+- The page lists every visited city for that country
+- The page shows a photo gallery using matching city photo data from `/data/cities.ts` when available
+- Countries without matching photo data still show their visited city list and a quiet empty-gallery state
 
 **Map dimensions:**
-- ViewBox: roughly `0 0 600 240`
-- Continents positioned approximately:
-  - Americas: x 60-200
-  - Europe: x 210-290 (upper)
-  - Africa: x 250-290 (lower)
-  - Asia: x 300-510
-  - Australia: x 440-490
-- Don't try to be geographically precise. This is vibe > accuracy.
+- ViewBox uses a vertically cropped world strip, roughly `0 36 720 235`, so unused polar/bottom space does not dominate the footprint map row and Alaska has breathing room
+- Fit the world with a slight zoom-in crop so countries read larger inside the map strip
+- The map SVG sits flush in the band with no separate map heading, padding, or inline SVG baseline gap
+- Fade the top and bottom crop edges of the land shapes so the map dissolves into the sand band instead of looking hard-cut
+- Let the footprint map card break out to the full viewport row while the rest of the Journey page keeps its readable content width
+- Keep panel and projection padding compact so the world map can render large inside the footprint card
+- Fit the world overview and active continent to the same SVG panel instead of hand-placing regional collage slots
+- Give a focused continent enough projection space that dense visited regions like Europe remain readable
 
 **Implementation note:**
-The map should be a React component. City dot positions come from each city's `mapCoords: { x, y }` field — NOT real latitude/longitude. You hand-pick where each dot sits on the stylized SVG.
+The map should be a React component. Parse `/data/visited.json` once through a typed helper so the Footprint map, Journey stats, and ledger share the same visited-place source.
+Journey country totals, ledger groups, and map markers only count countries that contain at least one visited city.
+
+**Current visited data additions:**
+- China includes Chengdu, Shenyang, Beijing, Shanghai, Xian, and Guangzhou in `/data/visited.json`
+- China includes Chongqing, Nanchang, Hong Kong, and Macau in `/data/visited.json`
+- United States is currently represented at the state level only in `/data/visited.json`: Arizona, Pennsylvania, Virginia, California, Utah, Florida, Arkansas, Texas, Nevada, Tennessee, Alaska, Missouri, Wyoming, New Mexico, Massachusetts, and Rhode Island
+- Shenyang, Arizona, Pennsylvania, and London are starred visited places
 
 ### 6.3 Ledger (collapsible)
 
@@ -391,8 +414,7 @@ export type City = {
   country: string;          // full country name e.g. "Portugal"
   countryCode: string;      // ISO code e.g. "PT"
   year: number;             // year visited
-  featured: boolean;        // shows in featured grid AND as ring on map
-  mapCoords?: { x: number; y: number };  // SVG coords on stylized map
+  featured: boolean;        // shows in story/photo feature surfaces
   tagline?: string;         // italic subtitle in modal
   overview?: string;        // 1-3 sentence intro paragraph
   coverPhotoIndex?: number; // which photo to use as the card cover (default 0)
@@ -638,10 +660,10 @@ Do it in this order — each step gives you something visible:
    - Make sure all three modes render correctly
 
 10. **Footprint SVG map**
-    - Build the SVG with continent paths
-    - Render dots from city data using `mapCoords`
-    - Featured cities get rings + click handlers
-    - Wire featured pin clicks to open modals
+    - Build the SVG with visited country outlines
+    - Render visited-place dots from `/data/visited.json` coordinates
+    - Keep map counts and Journey ledger on the same JSON source
+    - Do not add fallback Journey pins from story/photo city data
 
 11. **Ledger accordion**
     - Build the closed/open states
@@ -714,6 +736,7 @@ These come in Phase 2 and beyond.
 - Mobile and desktop both feel polished
 - Modal opens/closes smoothly with keyboard and click controls
 - No console errors, no layout shifts, Lighthouse > 90 on Performance and Accessibility
+- After each requested code change is complete, update this spec with the new or changed requirements before considering the request finished
 
 ---
 

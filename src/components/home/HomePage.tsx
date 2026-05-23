@@ -33,7 +33,7 @@ export function HomePage() {
             I photograph small moments and faraway places, then fold them into a calm, editorial story. Explore the journey or keep scrolling for a few glimpses.
           </p>
           <Link
-            href="/journey"
+            to="/journey"
             className="inline-flex items-center justify-center rounded-full bg-terracotta px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#c64a29]"
           >
             Read the journey →

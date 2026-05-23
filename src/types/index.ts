@@ -16,7 +16,7 @@ export type City = {
   countryCode: string;
   year: number;
   featured: boolean;
-  mapCoords?: { x: number; y: number };
+  coordinates?: [number, number];
   tagline?: string;
   overview?: string;
   coverPhotoIndex?: number;

@@ -56,3 +56,79 @@ a {
   background: rgba(153, 60, 29, 0.22);
   border-radius: 999px;
 }
+
+.footprint-world-country {
+  fill: #e3d3c0;
+  opacity: 0.92;
+  stroke: #b89573;
+  stroke-width: 0.28px;
+}
+
+.footprint-world-country.is-visited {
+  fill: #f2c7a9;
+  opacity: 0.96;
+  stroke: #d85a30;
+  stroke-width: 0.48px;
+}
+
+.footprint-country-marker {
+  cursor: pointer;
+}
+
+.footprint-country-marker-glow {
+  opacity: 0.2;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: footprint-country-breathe 2200ms ease-in-out infinite;
+}
+
+.footprint-country-marker-fill {
+  fill: #d85a30;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 180ms ease, filter 180ms ease;
+}
+
+.footprint-country-marker-label {
+  dominant-baseline: central;
+  fill: #fff;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 4.4px;
+  font-weight: 700;
+  letter-spacing: 0;
+  pointer-events: none;
+}
+
+.footprint-country-marker:hover .footprint-country-marker-fill,
+.footprint-country-marker.is-hovered .footprint-country-marker-fill {
+  filter: drop-shadow(0 2px 4px rgba(74, 27, 12, 0.22));
+  transform: scale(1.08);
+}
+
+@keyframes footprint-country-breathe {
+  0% {
+    opacity: 0.12;
+    transform: scale(0.86);
+  }
+
+  50% {
+    opacity: 0.28;
+    transform: scale(1.08);
+  }
+
+  100% {
+    opacity: 0.12;
+    transform: scale(0.86);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .footprint-country-marker-fill {
+    transition: none;
+  }
+
+  .footprint-country-marker-glow {
+    animation: none;
+    opacity: 0.18;
+  }
+}

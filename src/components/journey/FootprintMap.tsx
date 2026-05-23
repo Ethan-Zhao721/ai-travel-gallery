@@ -1,56 +1,256 @@
-'use client';
+import { feature } from 'topojson-client';
+import { geoNaturalEarth1, geoPath, type GeoProjection } from 'd3-geo';
+import { useMemo, useRef, useState, type MouseEvent as ReactMouseEvent } from 'react';
+import { useNavigate } from 'react-router-dom';
+import worldAtlas from 'world-atlas/countries-110m.json';
+import { getCountrySlug } from '../../lib/countryRoutes';
+import { visitedCountries } from '../../lib/visitedPlaces';
 
-import { City } from '../../types';
+type CountryFeature = GeoJSON.Feature<GeoJSON.Geometry, { name: string }>;
 
-type FootprintMapProps = {
-  cities: City[];
-  onCitySelect: (slug: string) => void;
+const MAP_WIDTH = 720;
+const MAP_HEIGHT = 360;
+const MAP_CROP_Y = 36;
+const MAP_CROP_HEIGHT = 235;
+const MAP_PADDING = -12;
+const countryPopulationMillions: Record<string, number> = {
+  China: 1410,
+  'United States of America': 335,
+  Japan: 124,
+  Thailand: 72,
+  France: 68,
+  'United Kingdom': 67,
+  Italy: 59,
+  Spain: 48,
+  Portugal: 10,
+  Greece: 10,
+};
+const countryMarkerLabels: Record<string, string> = {
+  China: 'CN',
+  'United States of America': 'US',
+  Japan: 'JP',
+  Thailand: 'TH',
+  France: 'FR',
+  'United Kingdom': 'UK',
+  Italy: 'IT',
+  Spain: 'ES',
+  Portugal: 'PT',
+  Greece: 'GR',
 };
 
-export function FootprintMap({ cities, onCitySelect }: FootprintMapProps) {
-  const featured = cities.filter((city) => city.featured && city.mapCoords);
-  const otherCities = cities.filter((city) => !city.featured && city.mapCoords);
+const worldFeatures = feature(worldAtlas as any, (worldAtlas as any).objects.countries) as unknown as GeoJSON.FeatureCollection<GeoJSON.Geometry, { name: string }>;
+const mapCountryFeatures = (worldFeatures.features as CountryFeature[]).filter(
+  (country) => !country.properties.name.includes('Antarctic')
+);
+const visitedCountryNames = new Set(
+  visitedCountries.filter((country) => country.places.length > 0).map((country) => country.name)
+);
+
+function featureCollection(features: CountryFeature[]) {
+  return {
+    type: 'FeatureCollection',
+    features,
+  } as GeoJSON.FeatureCollection<GeoJSON.Geometry, { name: string }>;
+}
+
+function getAverageCoordinates(country: typeof visitedCountries[number]) {
+  const coordinates = country.places
+    .map((place) => place.coordinates)
+    .filter((placeCoordinates): placeCoordinates is [number, number] => Boolean(placeCoordinates));
+
+  if (coordinates.length === 0) return null;
+
+  const [longitudeTotal, latitudeTotal] = coordinates.reduce(
+    ([longitudeSum, latitudeSum], [longitude, latitude]) => [longitudeSum + longitude, latitudeSum + latitude],
+    [0, 0]
+  );
+
+  return [longitudeTotal / coordinates.length, latitudeTotal / coordinates.length] as [number, number];
+}
+
+function getPopulationRadius(countryName: string) {
+  const population = countryPopulationMillions[countryName] ?? 20;
+  return Math.min(12, Math.max(6.4, 4 + Math.log10(population) * 2.6));
+}
+
+function getPlaceMarker(countryName: string, placeName: string, projection: GeoProjection) {
+  const country = visitedCountries.find((country) => country.name === countryName);
+  const place = country?.places.find((place) => place.name === placeName && place.coordinates);
+  const projected = place?.coordinates ? projection(place.coordinates) : null;
+
+  return country && place && projected
+    ? {
+        country,
+        place,
+        projected,
+      }
+    : null;
+}
+
+export function FootprintMap() {
+  const navigate = useNavigate();
+  const [hoveredCountryTooltip, setHoveredCountryTooltip] = useState<{
+    name: string;
+    x: number;
+    y: number;
+  } | null>(null);
+  const [hoveredCountryKey, setHoveredCountryKey] = useState<string | null>(null);
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const projection = useMemo(
+    () =>
+      geoNaturalEarth1().fitExtent(
+        [[MAP_PADDING, MAP_PADDING], [MAP_WIDTH - MAP_PADDING, MAP_HEIGHT - MAP_PADDING]],
+        featureCollection(mapCountryFeatures)
+      ),
+    []
+  );
+  const pathGenerator = useMemo(() => geoPath().projection(projection), [projection]);
+  const visitedCountryMarkers = useMemo(
+    () =>
+      visitedCountries
+        .filter((country) => country.places.length > 0)
+        .map((country) => {
+          const coordinates = getAverageCoordinates(country);
+          const projected = coordinates ? projection(coordinates) : null;
+          return projected
+            ? {
+                country,
+                projected,
+                radius: getPopulationRadius(country.name),
+              }
+            : null;
+        })
+        .filter((marker): marker is { country: typeof visitedCountries[number]; projected: [number, number]; radius: number } => Boolean(marker)),
+    [projection]
+  );
+  const alaskaMarker = useMemo(
+    () => getPlaceMarker('United States of America', 'Alaska', projection),
+    [projection]
+  );
+
+  const showTooltip = (event: ReactMouseEvent<SVGGElement>, name: string) => {
+    const rect = containerRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    setHoveredCountryTooltip({
+      name,
+      x: event.clientX - rect.left + 12,
+      y: event.clientY - rect.top + 12,
+    });
+  };
 
   return (
-    <div className="overflow-hidden rounded-3xl border border-sand-deep bg-sand p-4 sm:p-6">
-      <div className="mb-4 flex items-center justify-between text-xs uppercase tracking-[0.3em] text-ink-muted">
-        <span>Footprint map</span>
-        <span>tap a pin to open</span>
-      </div>
-      <svg viewBox="0 0 600 240" className="w-full max-w-full" role="img" aria-label="Travel footprint map">
-        <rect x="0" y="0" width="600" height="240" rx="20" fill="#F5E9D9" />
-        <path d="M70 40C102 34 126 72 142 94C154 110 164 132 168 156C172 180 146 196 120 184C94 172 72 150 70 124C68 98 60 56 70 40Z" fill="#E8D5B7" stroke="#993C1D" strokeDasharray="3 4" strokeWidth="1" />
-        <path d="M230 28C260 22 294 44 310 76C326 108 318 144 292 156C266 168 234 156 212 132C190 108 202 60 230 28Z" fill="#E8D5B7" stroke="#993C1D" strokeDasharray="3 4" strokeWidth="1" />
-        <path d="M340 72C378 58 430 72 470 92C510 112 520 158 490 190C460 222 400 206 360 190C320 174 312 108 340 72Z" fill="#E8D5B7" stroke="#993C1D" strokeDasharray="3 4" strokeWidth="1" />
-        <path d="M486 176C500 172 520 180 528 196C536 212 534 228 516 234C498 240 478 232 468 214C458 196 470 178 486 176Z" fill="#E8D5B7" stroke="#993C1D" strokeDasharray="3 4" strokeWidth="1" />
-        {otherCities.map((city) => {
-          const coords = city.mapCoords!;
-          return (
-            <circle key={city.slug} cx={coords.x} cy={coords.y} r="2.5" fill="#D85A30" fillOpacity="0.75" />
-          );
-        })}
-        {featured.map((city) => {
-          const coords = city.mapCoords!;
+    <div ref={containerRef} className="relative overflow-hidden bg-sand px-0 pb-0 pt-0">
+      <svg viewBox={`0 ${MAP_CROP_Y} ${MAP_WIDTH} ${MAP_CROP_HEIGHT}`} className="block w-full max-w-full" role="img" aria-label="Travel footprint map">
+        <rect x="0" y={MAP_CROP_Y} width={MAP_WIDTH} height={MAP_CROP_HEIGHT} fill="#F5E9D9" />
+        <defs>
+          <filter id="footprint-country-glow" x="-80%" y="-80%" width="260%" height="260%">
+            <feGaussianBlur stdDeviation="3.2" result="blur" />
+            <feColorMatrix
+              in="blur"
+              type="matrix"
+              values="1 0 0 0 0.85  0 1 0 0 0.35  0 0 1 0 0.19  0 0 0 0.48 0"
+              result="glow"
+            />
+            <feMerge>
+              <feMergeNode in="glow" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+          <linearGradient id="footprint-map-fade" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0%" stopColor="#fff" stopOpacity="0" />
+            <stop offset="16%" stopColor="#fff" stopOpacity="1" />
+            <stop offset="84%" stopColor="#fff" stopOpacity="1" />
+            <stop offset="100%" stopColor="#fff" stopOpacity="0" />
+          </linearGradient>
+          <mask id="footprint-map-mask">
+            <rect x="0" y={MAP_CROP_Y} width={MAP_WIDTH} height={MAP_CROP_HEIGHT} fill="url(#footprint-map-fade)" />
+          </mask>
+        </defs>
+        <g mask="url(#footprint-map-mask)">
+          {mapCountryFeatures.map((country, index) => {
+            const countryName = country.properties?.name ?? `country-${index}`;
+            const isVisitedCountry = visitedCountryNames.has(countryName);
+            return (
+              <path
+                key={`${countryName}-${index}`}
+                className={`footprint-world-country${isVisitedCountry ? ' is-visited' : ''}`}
+                d={pathGenerator(country) || undefined}
+              />
+            );
+          })}
+        </g>
+        {visitedCountryMarkers.map(({ country, projected, radius }) => {
+          const countryKey = getCountrySlug(country.name);
+          const [x, y] = projected;
           return (
             <g
-              key={city.slug}
+              key={countryKey}
+              className={`footprint-country-marker${hoveredCountryKey === countryKey ? ' is-hovered' : ''}`}
               role="button"
               tabIndex={0}
-              onClick={() => onCitySelect(city.slug)}
+              aria-label={`${country.name}, ${country.places.length} visited cities`}
+              onClick={() => navigate(`/journey/country/${countryKey}`)}
               onKeyDown={(event) => {
                 if (event.key === 'Enter' || event.key === ' ') {
-                  onCitySelect(city.slug);
+                  event.preventDefault();
+                  navigate(`/journey/country/${countryKey}`);
                 }
               }}
-              style={{ cursor: 'pointer' }}
+              onMouseMove={(event) => {
+                setHoveredCountryKey(countryKey);
+                showTooltip(event, `${country.name} · ${country.places.length} cities`);
+              }}
+              onMouseLeave={() => {
+                setHoveredCountryKey(null);
+                setHoveredCountryTooltip(null);
+              }}
             >
-              <circle cx={coords.x} cy={coords.y} r="9" fill="none" stroke="#D85A30" strokeWidth="1.5" />
-              <circle cx={coords.x} cy={coords.y} r="3.5" fill="#D85A30" />
-              <title>{city.name}</title>
+              <circle className="footprint-country-marker-glow" cx={x} cy={y} r={radius + 3} fill="#D85A30" />
+              <circle className="footprint-country-marker-fill" cx={x} cy={y} r={radius} filter="url(#footprint-country-glow)" />
+              <text x={x} y={y} textAnchor="middle" className="footprint-country-marker-label">
+                {countryMarkerLabels[country.name] ?? country.name.slice(0, 2).toUpperCase()}
+              </text>
             </g>
           );
         })}
+        {alaskaMarker ? (
+          <g
+            className={`footprint-country-marker footprint-place-marker${hoveredCountryKey === 'alaska' ? ' is-hovered' : ''}`}
+            role="button"
+            tabIndex={0}
+            aria-label="Alaska, visited state"
+            onClick={() => navigate('/journey/country/united-states-of-america')}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                navigate('/journey/country/united-states-of-america');
+              }
+            }}
+            onMouseMove={(event) => {
+              setHoveredCountryKey('alaska');
+              showTooltip(event, 'Alaska · visited state');
+            }}
+            onMouseLeave={() => {
+              setHoveredCountryKey(null);
+              setHoveredCountryTooltip(null);
+            }}
+          >
+            <circle className="footprint-country-marker-glow" cx={alaskaMarker.projected[0]} cy={alaskaMarker.projected[1]} r={9} fill="#D85A30" />
+            <circle className="footprint-country-marker-fill" cx={alaskaMarker.projected[0]} cy={alaskaMarker.projected[1]} r={6.4} filter="url(#footprint-country-glow)" />
+            <text x={alaskaMarker.projected[0]} y={alaskaMarker.projected[1]} textAnchor="middle" className="footprint-country-marker-label">
+              AK
+            </text>
+          </g>
+        ) : null}
       </svg>
+      {hoveredCountryTooltip ? (
+        <div
+          className="pointer-events-none absolute z-10 rounded-md bg-ink px-2 py-1 text-[11px] text-white shadow-soft"
+          style={{ left: hoveredCountryTooltip.x, top: hoveredCountryTooltip.y }}
+        >
+          {hoveredCountryTooltip.name}
+        </div>
+      ) : null}
     </div>
   );
 }

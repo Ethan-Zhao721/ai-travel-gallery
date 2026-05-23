@@ -2,6 +2,8 @@ import { Routes, Route } from 'react-router-dom';
 import { TopNav } from './components/nav/TopNav';
 import { HomePage } from './components/home/HomePage';
 import { JourneyPage } from './components/journey/JourneyPage';
+import { CountryPage } from './components/journey/CountryPage';
+import { AdminPage } from './components/admin/AdminPage';
 
 function App() {
   return (
@@ -11,6 +13,8 @@ function App() {
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/journey" element={<JourneyPage />} />
+          <Route path="/journey/country/:countrySlug" element={<CountryPage />} />
+          <Route path="/admin" element={<AdminPage />} />
         </Routes>
       </main>
     </div>

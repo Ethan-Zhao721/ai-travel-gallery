@@ -1,8 +1,9 @@
 'use client';
 
 import { AnimatePresence, motion } from 'framer-motion';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { City } from '../../types';
+import { getUploadedPhotosForCity } from '../../lib/uploadedPhotos';
 import { modeForCity } from '../../lib/modeForCity';
 
 type CityModalProps = {
@@ -12,6 +13,8 @@ type CityModalProps = {
 };
 
 export function CityModal({ city, open, onClose }: CityModalProps) {
+  const [selectedPhotoIndex, setSelectedPhotoIndex] = useState(0);
+
   useEffect(() => {
     if (!open) {
       return undefined;
@@ -27,13 +30,20 @@ export function CityModal({ city, open, onClose }: CityModalProps) {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [open, onClose]);
 
+  useEffect(() => {
+    setSelectedPhotoIndex(0);
+  }, [city]);
+
   if (!city) {
     return null;
   }
 
   const mode = modeForCity(city);
-  const galleryPhotos = city.photos;
-  const storyPhotos = city.photos.filter((photo) => photo.story);
+  const uploadedPhotos = getUploadedPhotosForCity(city.slug);
+  const galleryPhotos = [...uploadedPhotos, ...city.photos];
+  const storyPhotos = galleryPhotos.filter((photo) => photo.story);
+
+  const selectedPhoto = galleryPhotos[selectedPhotoIndex] ?? galleryPhotos[0];
 
   return (
     <AnimatePresence>
@@ -78,20 +88,44 @@ export function CityModal({ city, open, onClose }: CityModalProps) {
               </div>
 
               {(mode === 'gallery' || mode === 'full') && (
-                <section className="mt-8 space-y-4">
+                <section className="mt-8 space-y-6">
                   <div className="flex items-center justify-between text-xs uppercase tracking-[0.3em] text-ink-muted">
                     <span>— the gallery · {galleryPhotos.length} photos</span>
-                    <span className="italic">scroll →</span>
+                    <span className="italic">tap a photo to expand</span>
                   </div>
+
+                  <div className="overflow-hidden rounded-[28px] bg-sand">
+                    <img
+                      src={selectedPhoto.src}
+                      alt={selectedPhoto.alt}
+                      className="h-[320px] w-full object-cover sm:h-[420px]"
+                    />
+                  </div>
+
+                  <div className="space-y-2 text-sm leading-7 text-ink-soft">
+                    {selectedPhoto.caption ? (
+                      <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-muted">
+                        {selectedPhoto.caption}
+                      </p>
+                    ) : null}
+                    {selectedPhoto.story ? (
+                      <p className="font-serif italic">{selectedPhoto.story}</p>
+                    ) : null}
+                  </div>
+
                   <div className="no-scrollbar flex gap-3 overflow-x-auto pb-2">
-                    {galleryPhotos.map((photo) => (
-                      <div
+                    {galleryPhotos.map((photo, index) => (
+                      <button
                         key={photo.src}
-                        className="inline-flex h-[220px] w-auto shrink-0 overflow-hidden rounded-3xl bg-sand sm:h-[220px] md:h-[220px]"
-                        style={{ width: `${(photo.width / photo.height) * 220}px` }}
+                        type="button"
+                        onClick={() => setSelectedPhotoIndex(index)}
+                        className={`inline-flex h-[110px] w-auto shrink-0 overflow-hidden rounded-3xl border transition duration-200 focus:outline-none ${
+                          selectedPhotoIndex === index ? 'border-ink shadow-soft' : 'border-transparent'
+                        }`}
+                        style={{ width: `${(photo.width / photo.height) * 110}px` }}
                       >
                         <img src={photo.src} alt={photo.alt} className="h-full w-full object-cover" />
-                      </div>
+                      </button>
                     ))}
                   </div>
                 </section>

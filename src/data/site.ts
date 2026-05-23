@@ -4,5 +4,6 @@ export const siteConfig = {
   navLinks: [
     { label: 'Home', href: '/' },
     { label: 'Journey', href: '/journey' },
+    { label: 'Admin', href: '/admin' },
   ],
 };
