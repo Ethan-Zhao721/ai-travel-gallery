@@ -18,7 +18,7 @@ export const galleryStyles: GalleryStyle[] = [
   {
     id: 'scatter',
     name: 'Mood Board',
-    description: 'Photos scattered freely on white — hover any photo to enlarge it',
+    description: 'Luxury editorial moodboard with floating draggable photos and fullscreen preview',
   },
   // {
   //   id: 'drift',

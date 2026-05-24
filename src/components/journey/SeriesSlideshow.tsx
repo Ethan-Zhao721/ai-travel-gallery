@@ -1,7 +1,7 @@
 'use client';
 
 import { AnimatePresence, motion } from 'framer-motion';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 export type SeriesPhoto = {
   src: string;
@@ -29,14 +29,14 @@ export function SeriesSlideshow({ photos, open, onClose }: Props) {
   const [paused, setPaused] = useState(false);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  const goTo = (next: number, dir: number) => {
+  const goTo = useCallback((next: number, dir: number) => {
     setDirection(dir);
     setIndex(next);
     if (intervalRef.current) clearInterval(intervalRef.current);
-  };
+  }, []);
 
-  const next = () => goTo((index + 1) % photos.length, 1);
-  const prev = () => goTo((index - 1 + photos.length) % photos.length, -1);
+  const next = useCallback(() => goTo((index + 1) % photos.length, 1), [goTo, index, photos.length]);
+  const prev = useCallback(() => goTo((index - 1 + photos.length) % photos.length, -1), [goTo, index, photos.length]);
 
   useEffect(() => {
     if (!open) { setIndex(0); return; }
@@ -57,7 +57,7 @@ export function SeriesSlideshow({ photos, open, onClose }: Props) {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [open, index]);
+  }, [open, next, onClose, prev]);
 
   const photo = photos[index];
   if (!photo) return null;

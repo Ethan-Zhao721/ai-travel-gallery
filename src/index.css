@@ -7,17 +7,17 @@
 :root {
   color-scheme: light;
   font-family: 'Cormorant Garamond', Georgia, serif;
-  color: #4A1B0C;
-  background-color: #FAF6F0;
-  --cream-bg: #FAF6F0;
-  --cream-card: #FFFBF4;
-  --sand: #F5E9D9;
-  --sand-deep: #E8D5B7;
-  --terracotta: #D85A30;
-  --rust: #993C1D;
-  --ink: #4A1B0C;
-  --ink-soft: #5F5E5A;
-  --ink-muted: #888780;
+  color: #111;
+  background-color: #fff;
+  --cream-bg: #fff;
+  --cream-card: #fff;
+  --sand: #f5f5f5;
+  --sand-deep: #e8e8e8;
+  --terracotta: #111;
+  --rust: #444;
+  --ink: #111;
+  --ink-soft: #444;
+  --ink-muted: #888;
   scroll-behavior: smooth;
 }
 
@@ -43,7 +43,7 @@ body {
 }
 
 ::selection {
-  background: rgba(216, 90, 48, 0.18);
+  background: rgba(0, 0, 0, 0.1);
 }
 
 button,
@@ -52,13 +52,21 @@ a {
 }
 
 ::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(153, 60, 29, 0.22);
+  background: rgba(0, 0, 0, 0.15);
   border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 0, 0, 0.3);
 }
 
 .footprint-world-country {

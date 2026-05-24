@@ -17,26 +17,21 @@ export function HomePage() {
 
         {/* Text */}
         <div className="w-[320px] shrink-0 pt-4 space-y-6" style={{ fontFamily: 'Georgia, serif', color: '#111', textAlign: 'right' }}>
-          <p style={{ fontSize: '15px', lineHeight: '1.8' }}>
+
+<p style={{ fontSize: '15px', lineHeight: '1.8' }}>
             I travel slowly and photograph even slower.
           </p>
           <p style={{ fontSize: '15px', lineHeight: '1.8' }}>
-            This is a personal archive — cities I've walked through, windows I've looked out of, and small moments that felt worth keeping.
+            This is a personal archive — cities I've walked through, places I've lived in for years, strangers I caught on the street, views I sat with long enough to remember. This is where my stories begin.
           </p>
           <p style={{ fontSize: '15px', lineHeight: '1.8' }}>
-            Born and raised in China. Spent my university years and most of my twenties in Arizona.
-            Now calling London home — for now.
+            China, north to south. The US, coast to state to state, across a decade.
+            Now London — and wherever Europe takes me next.
           </p>
 
           <div className="pt-4 space-y-1" style={{ fontSize: '14px', lineHeight: '2', color: '#555' }}>
             <p style={{ fontStyle: 'italic', color: '#111', marginBottom: '4px' }}>Currently</p>
-            <p>Exploring Southeast Asia</p>
-            <p>Building this site</p>
-          </div>
-
-          <div className="pt-2 space-y-1" style={{ fontSize: '14px', lineHeight: '2', color: '#555' }}>
-            <p style={{ fontStyle: 'italic', color: '#111', marginBottom: '4px' }}>Contact</p>
-            <p>ethanzhao8@gmail.com</p>
+            <p>Wandering — destination unknown</p>
           </div>
         </div>
 

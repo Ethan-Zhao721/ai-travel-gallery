@@ -4,15 +4,15 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        'cream-bg': '#FAF6F0',
-        'cream-card': '#FFFBF4',
-        sand: '#F5E9D9',
-        'sand-deep': '#E8D5B7',
-        terracotta: '#D85A30',
-        rust: '#993C1D',
-        ink: '#4A1B0C',
-        'ink-soft': '#5F5E5A',
-        'ink-muted': '#888780',
+        'cream-bg': '#ffffff',
+        'cream-card': '#ffffff',
+        sand: '#f5f5f5',
+        'sand-deep': '#e8e8e8',
+        terracotta: '#111111',
+        rust: '#444444',
+        ink: '#111111',
+        'ink-soft': '#444444',
+        'ink-muted': '#888888',
       },
       fontFamily: {
         serif: ['Cormorant Garamond', 'Georgia', 'serif'],

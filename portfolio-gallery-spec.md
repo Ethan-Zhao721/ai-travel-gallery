@@ -15,6 +15,7 @@ A personal portfolio website that displays the breadth of my travel (60+ cities 
 - Feature-level requirements files must include both the desired behavior and the implementation status so it is clear what is planned, what exists, and what still needs work.
 - Current feature-level requirements:
   - `/photo-upload-requirements.md` — admin photo upload, local image processing, IndexedDB storage, and Journey modal integration
+  - `/photo-gallery-styles-requirements.md` — country photo display styles, including organic, stack, and scatter/moodboard layouts
 
 ### Pages
 - **Home** — hero with intro, brief about-me, link to Journey
@@ -221,6 +222,7 @@ A stylized, hand-drawn world map in SVG.
 - The page lists every visited city for that country
 - The page shows a photo gallery using matching city photo data from `/data/cities.ts` when available
 - Countries without matching photo data still show their visited city list and a quiet empty-gallery state
+- Country gallery display styles are documented in `/photo-gallery-styles-requirements.md`
 
 **Map dimensions:**
 - ViewBox uses a vertically cropped world strip, roughly `0 36 720 235`, so unused polar/bottom space does not dominate the footprint map row and Alaska has breathing room
